@@ -1,0 +1,235 @@
+# Quick Start
+
+<div className="not-prose mb-8 p-4 border border-neutral-900 bg-neutral-950">
+  <div className="flex items-center gap-3">
+    <div className="w-8 h-8 border border-neutral-800 flex items-center justify-center">
+      <span className="text-neutral-500">⏱</span>
+    </div>
+    <div>
+      <div className="text-white font-bold">5 Minutes</div>
+      <div className="text-neutral-600 text-sm">Time to complete this guide</div>
+    </div>
+  </div>
+</div>
+
+Get up and running with Astral in minutes. This guide will walk you through installation, initialization, and your first commits.
+
+---
+
+## Prerequisites
+
+Before installing Astral, ensure you have:
+
+- **Operating System**: macOS, Linux, or Windows (with WSL)
+- **Build tools**: `make`, `go 1.21+` (for building from source)
+- **Terminal access**: bash, zsh, or PowerShell
+
+---
+
+## Installation
+
+### Option 1: From Source (Recommended)
+
+Clone the repository and build:
+
+```bash
+# Clone the repository
+git clone https://github.com/codimo/astral.git
+cd astral
+
+# Build and install
+make build
+make install
+
+# Verify installation
+asl version
+```
+
+<div className="not-prose my-6 p-4 border-l-2 border-neutral-700 bg-neutral-950">
+  <div className="font-mono text-xs text-neutral-500 uppercase tracking-widest mb-2">Expected Output</div>
+  <pre className="text-sm text-neutral-400 font-mono">Astral VCS v0.1.0-alpha (build: 2025-01-15)</pre>
+</div>
+
+### Option 2: Using Go
+
+If you have Go installed:
+
+```bash
+go install github.com/codimo/astral/cmd/asl@latest
+```
+
+### Option 3: Download Binary
+
+Download pre-built binaries from our [releases page](https://github.com/codimo/astral/releases).
+
+---
+
+## Initialize a Repository
+
+Navigate to your project directory and initialize Astral:
+
+```bash
+cd your-project
+asl init
+```
+
+This creates an `.asl` directory containing:
+
+<div className="not-prose my-6 font-mono text-sm">
+  <div className="border border-neutral-900">
+    <div className="bg-neutral-950 px-4 py-2 border-b border-neutral-900 text-neutral-500">
+      .asl/
+    </div>
+    <div className="divide-y divide-neutral-900">
+      <div className="px-4 py-2 flex items-center gap-4">
+        <span className="text-neutral-700">├──</span>
+        <span className="text-white">objects/</span>
+        <span className="text-neutral-600 text-xs">Content-addressable storage</span>
+      </div>
+      <div className="px-4 py-2 flex items-center gap-4">
+        <span className="text-neutral-700">├──</span>
+        <span className="text-white">refs/</span>
+        <span className="text-neutral-600 text-xs">Branch and tag pointers</span>
+      </div>
+      <div className="px-4 py-2 flex items-center gap-4">
+        <span className="text-neutral-700">├──</span>
+        <span className="text-white">HEAD</span>
+        <span className="text-neutral-600 text-xs">Current branch reference</span>
+      </div>
+      <div className="px-4 py-2 flex items-center gap-4">
+        <span className="text-neutral-700">└──</span>
+        <span className="text-white">config</span>
+        <span className="text-neutral-600 text-xs">Repository configuration</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+---
+
+## Your First Save
+
+Unlike Git, Astral has no staging area. Saving is direct:
+
+```bash
+# Make some changes to your files
+echo "Hello, Astral" > README.md
+
+# Save your changes directly
+asl save -m "Initial commit"
+```
+
+<div className="not-prose my-6 p-4 border border-neutral-800 bg-black">
+  <div className="font-mono text-xs text-neutral-600 uppercase tracking-widest mb-3">Terminal Output</div>
+  <div className="font-mono text-sm space-y-1">
+    <div className="text-neutral-500">$ asl save -m "Initial commit"</div>
+    <div className="text-white">✓ Saved: 8f2a1c3d</div>
+    <div className="text-neutral-600">  1 file changed, 1 insertion</div>
+  </div>
+</div>
+
+---
+
+## View Your History
+
+See your commit history with:
+
+```bash
+asl log
+```
+
+Or view the stack visualization:
+
+```bash
+asl stack
+```
+
+<div className="not-prose my-6 p-4 border border-neutral-800 bg-black">
+  <div className="font-mono text-xs text-neutral-600 uppercase tracking-widest mb-3">Stack Visualization</div>
+  <pre className="font-mono text-sm text-neutral-400">
+{`  @ 8f2a1c3d (HEAD) Initial commit
+  |
+  o (main) [empty]`}
+  </pre>
+</div>
+
+---
+
+## Make More Changes
+
+Continue working naturally:
+
+```bash
+# Create more files
+echo "# My Project" >> README.md
+touch src/main.go
+
+# Save again
+asl save -m "Add project structure"
+
+# View the growing stack
+asl stack
+```
+
+---
+
+## Common Workflow Commands
+
+<div className="not-prose my-8">
+  <div className="border border-neutral-900 divide-y divide-neutral-900">
+    <div className="grid grid-cols-3 bg-neutral-950">
+      <div className="px-4 py-3 font-bold text-white text-xs uppercase tracking-wider">Command</div>
+      <div className="px-4 py-3 font-bold text-white text-xs uppercase tracking-wider">Description</div>
+      <div className="px-4 py-3 font-bold text-white text-xs uppercase tracking-wider">Git Equivalent</div>
+    </div>
+    <div className="grid grid-cols-3">
+      <div className="px-4 py-3 font-mono text-sm text-white">asl save</div>
+      <div className="px-4 py-3 text-sm text-neutral-400">Save all changes</div>
+      <div className="px-4 py-3 font-mono text-sm text-neutral-600">git add . && git commit</div>
+    </div>
+    <div className="grid grid-cols-3">
+      <div className="px-4 py-3 font-mono text-sm text-white">asl status</div>
+      <div className="px-4 py-3 text-sm text-neutral-400">View working state</div>
+      <div className="px-4 py-3 font-mono text-sm text-neutral-600">git status</div>
+    </div>
+    <div className="grid grid-cols-3">
+      <div className="px-4 py-3 font-mono text-sm text-white">asl log</div>
+      <div className="px-4 py-3 text-sm text-neutral-400">View history</div>
+      <div className="px-4 py-3 font-mono text-sm text-neutral-600">git log</div>
+    </div>
+    <div className="grid grid-cols-3">
+      <div className="px-4 py-3 font-mono text-sm text-white">asl diff</div>
+      <div className="px-4 py-3 text-sm text-neutral-400">Show changes</div>
+      <div className="px-4 py-3 font-mono text-sm text-neutral-600">git diff</div>
+    </div>
+    <div className="grid grid-cols-3">
+      <div className="px-4 py-3 font-mono text-sm text-white">asl branch</div>
+      <div className="px-4 py-3 text-sm text-neutral-400">Manage branches</div>
+      <div className="px-4 py-3 font-mono text-sm text-neutral-600">git branch</div>
+    </div>
+  </div>
+</div>
+
+---
+
+## Next Steps
+
+You've successfully:
+- ✓ Installed Astral
+- ✓ Initialized a repository
+- ✓ Made your first commits
+
+<div className="not-prose my-8 p-6 border border-neutral-900 bg-neutral-950">
+  <div className="text-white font-bold mb-2">Continue Learning</div>
+  <p className="text-neutral-500 text-sm mb-4">
+    Dive deeper into Astral's unique concepts and features.
+  </p>
+  <div className="flex flex-wrap gap-4">
+    <a href="/docs/concepts/stack" className="inline-flex items-center gap-2 px-4 py-2 border border-neutral-800 text-sm text-white hover:bg-white hover:text-black transition-colors">
+      Learn about Stacks →
+    </a>
+    <a href="/docs/reference/cli" className="inline-flex items-center gap-2 px-4 py-2 border border-neutral-800 text-sm text-neutral-400 hover:text-white hover:border-neutral-600 transition-colors">
+      CLI Reference →
+    </a>
+  </div>
+</div>

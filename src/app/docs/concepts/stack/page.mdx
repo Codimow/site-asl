@@ -1,0 +1,229 @@
+# The Stack
+
+<div className="not-prose mb-12 relative overflow-hidden border border-neutral-900">
+  <img src="/assets/stack-concept.png" alt="Stack Concept Visualization" className="w-full h-64 object-cover opacity-50" />
+  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent" />
+  <div className="absolute bottom-6 left-6 right-6">
+    <div className="font-mono text-[10px] text-neutral-500 uppercase tracking-widest mb-2">Core Concepts / The Stack</div>
+    <h2 className="text-2xl font-black text-white tracking-tight">Layers of Change</h2>
+  </div>
+</div>
+
+The **Stack** is Astral's foundational mental model for managing changes. Rather than thinking in terms of a complex graph of branches and merges, Astral encourages you to think of your work as **layers** stacked on top of a stable base.
+
+---
+
+## The Mental Model
+
+Imagine your repository history as a stack of transparent plates:
+
+<div className="not-prose my-10 relative">
+  <div className="border border-neutral-900 bg-black p-8">
+    <div className="font-mono text-xs text-neutral-700 mb-6 uppercase tracking-widest">Stack Visualization</div>
+    <div className="space-y-3">
+      <div className="flex items-center gap-4">
+        <div className="w-6 h-6 border-2 border-white flex items-center justify-center text-white text-xs font-bold">@</div>
+        <div className="flex-1 h-12 border border-neutral-700 bg-neutral-900/50 flex items-center px-4">
+          <span className="font-mono text-sm text-white">8f2a1c3d</span>
+          <span className="text-neutral-500 ml-4 text-sm">Add user authentication</span>
+          <span className="ml-auto text-neutral-700 text-xs font-mono">HEAD</span>
+        </div>
+      </div>
+      <div className="flex items-center gap-4">
+        <div className="w-6 h-6 border border-neutral-700 flex items-center justify-center text-neutral-600 text-xs">○</div>
+        <div className="flex-1 h-12 border border-neutral-800 bg-neutral-950/50 flex items-center px-4">
+          <span className="font-mono text-sm text-neutral-400">4b1d9e2a</span>
+          <span className="text-neutral-600 ml-4 text-sm">Implement login form</span>
+        </div>
+      </div>
+      <div className="flex items-center gap-4">
+        <div className="w-6 h-6 border border-neutral-700 flex items-center justify-center text-neutral-600 text-xs">○</div>
+        <div className="flex-1 h-12 border border-neutral-800 bg-neutral-950/50 flex items-center px-4">
+          <span className="font-mono text-sm text-neutral-400">1a2b3c4d</span>
+          <span className="text-neutral-600 ml-4 text-sm">Setup database schema</span>
+        </div>
+      </div>
+      <div className="flex items-center gap-4 mt-4">
+        <div className="w-6 h-6 flex items-center justify-center text-neutral-800 text-sm">│</div>
+        <div className="flex-1 border-t border-dashed border-neutral-800" />
+      </div>
+      <div className="flex items-center gap-4">
+        <div className="w-6 h-6 border border-neutral-800 flex items-center justify-center text-neutral-700 text-xs">●</div>
+        <div className="flex-1 h-12 border border-neutral-900 flex items-center px-4">
+          <span className="font-mono text-sm text-neutral-600">main</span>
+          <span className="text-neutral-700 ml-4 text-sm">The stable base</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+### Key Concepts
+
+- **Base**: The stable state you're building on (usually `main`)
+- **Layer**: Each commit is a layer of changes
+- **HEAD**: Your current position in the stack
+- **Stack Operations**: Insert, remove, reorder, or squash layers
+
+---
+
+## Working with Stacks
+
+### Viewing Your Stack
+
+The `asl stack` command shows your current position:
+
+```bash
+$ asl stack
+
+  @ 8f2a1c (HEAD) Add user authentication
+  o 4b1d9e Implement login form
+  o 1a2b3c Setup database schema
+  |
+  o (main)
+```
+
+<div className="not-prose my-6 p-4 border-l-2 border-neutral-700 bg-neutral-950">
+  <div className="font-bold text-white mb-2">Reading the Output</div>
+  <div className="text-sm text-neutral-400 space-y-1">
+    <div><code className="text-white bg-neutral-900 px-1">@</code> marks your current position (HEAD)</div>
+    <div><code className="text-white bg-neutral-900 px-1">o</code> represents other commits in the stack</div>
+    <div><code className="text-white bg-neutral-900 px-1">|</code> shows the connection to the base</div>
+  </div>
+</div>
+
+### Navigating the Stack
+
+Move through your stack effortlessly:
+
+```bash
+# Move down one commit
+asl prev
+
+# Move up one commit  
+asl next
+
+# Move to a specific commit
+asl goto 4b1d9e
+
+# Jump to the top of the stack
+asl top
+
+# Jump to the base
+asl bottom
+```
+
+### Building the Stack
+
+Add new layers as you work:
+
+```bash
+# Make changes and save as a new layer
+asl save -m "Add password validation"
+
+# Your stack now has a new layer on top
+asl stack
+```
+
+---
+
+## Stack Operations
+
+### Reordering Commits
+
+Sometimes you need to change the order:
+
+```bash
+# Interactive reorder mode
+asl reorder
+
+# This opens an editor where you can rearrange commits
+```
+
+<div className="not-prose my-6 p-4 border border-neutral-800 bg-black">
+  <div className="font-mono text-xs text-neutral-600 uppercase tracking-widest mb-3">Reorder Editor</div>
+  <pre className="font-mono text-sm text-neutral-400">
+{`pick 8f2a1c Add user authentication
+pick 4b1d9e Implement login form
+pick 1a2b3c Setup database schema
+
+# Reorder, squash, or edit commits
+# Lines starting with '#' are ignored`}
+  </pre>
+</div>
+
+### Amending a Layer
+
+Update the current commit:
+
+```bash
+# Make additional changes
+# ...
+
+# Amend the current layer
+asl amend
+```
+
+### Squashing Layers
+
+Combine multiple layers into one:
+
+```bash
+# Squash the top 3 commits into one
+asl squash 3
+```
+
+### Splitting a Layer
+
+Break one commit into multiple:
+
+```bash
+# Split the current commit
+asl split
+```
+
+---
+
+## Why Stacks?
+
+<div className="not-prose grid md:grid-cols-2 gap-6 my-10">
+  <div className="p-6 border border-neutral-900 bg-neutral-950">
+    <div className="text-white font-bold mb-3">Code Review Ready</div>
+    <p className="text-neutral-500 text-sm leading-relaxed">
+      Stacks map naturally to how pull requests work. Each layer can become its own reviewable unit, with clear dependencies.
+    </p>
+  </div>
+  <div className="p-6 border border-neutral-900 bg-neutral-950">
+    <div className="text-white font-bold mb-3">Easy Iteration</div>
+    <p className="text-neutral-500 text-sm leading-relaxed">
+      Need to update a commit buried in your stack? Navigate there, amend it, and Astral handles rebasing automatically.
+    </p>
+  </div>
+  <div className="p-6 border border-neutral-900 bg-neutral-950">
+    <div className="text-white font-bold mb-3">Clean History</div>
+    <p className="text-neutral-500 text-sm leading-relaxed">
+      Stacks encourage atomic, well-organized commits. Each layer should do one thing well.
+    </p>
+  </div>
+  <div className="p-6 border border-neutral-900 bg-neutral-950">
+    <div className="text-white font-bold mb-3">Conflict Isolation</div>
+    <p className="text-neutral-500 text-sm leading-relaxed">
+      When conflicts occur, they're isolated to specific layers, making them easier to understand and resolve.
+    </p>
+  </div>
+</div>
+
+---
+
+## Next Steps
+
+<div className="not-prose my-8 flex gap-4">
+  <a href="/docs/concepts/object-store" className="flex-1 p-5 border border-neutral-900 bg-black hover:border-neutral-700 transition-colors">
+    <div className="font-mono text-[10px] text-neutral-600 uppercase tracking-widest mb-2">Next</div>
+    <div className="text-white font-bold">Object Store →</div>
+  </a>
+  <a href="/docs/concepts/merging" className="flex-1 p-5 border border-neutral-900 bg-black hover:border-neutral-700 transition-colors">
+    <div className="font-mono text-[10px] text-neutral-600 uppercase tracking-widest mb-2">Also See</div>
+    <div className="text-white font-bold">Merging →</div>
+  </a>
+</div>

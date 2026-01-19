@@ -1,0 +1,209 @@
+# Architecture Overview
+
+<div className="not-prose mb-12 relative overflow-hidden border border-neutral-900">
+  <img src="/assets/vcs-visualization.png" alt="Astral Architecture" className="w-full h-48 object-cover opacity-40" />
+  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent" />
+  <div className="absolute bottom-6 left-6 right-6">
+    <div className="font-mono text-[10px] text-neutral-500 uppercase tracking-widest mb-2">Architecture / Overview</div>
+    <h2 className="text-2xl font-black text-white tracking-tight">System Design</h2>
+  </div>
+</div>
+
+This document provides a high-level overview of Astral's architecture. Understanding these layers will help you contribute to the project or integrate Astral into your tooling.
+
+---
+
+## Architectural Layers
+
+Astral is organized into well-defined layers, each with specific responsibilities:
+
+<div className="not-prose my-10 border border-neutral-900 bg-black p-8">
+  <div className="font-mono text-xs text-neutral-700 mb-6 uppercase tracking-widest">Layer Diagram</div>
+  <div className="space-y-4">
+    <div className="p-4 border border-neutral-700 bg-neutral-900 text-center">
+      <div className="text-white font-bold">CLI Layer</div>
+      <div className="text-neutral-500 text-xs mt-1">Command parsing, user interaction, output formatting</div>
+    </div>
+    <div className="flex justify-center">
+      <div className="w-px h-8 bg-neutral-800" />
+    </div>
+    <div className="p-4 border border-neutral-700 bg-neutral-900 text-center">
+      <div className="text-white font-bold">Command Layer</div>
+      <div className="text-neutral-500 text-xs mt-1">High-level operations: save, merge, stack navigation</div>
+    </div>
+    <div className="flex justify-center">
+      <div className="w-px h-8 bg-neutral-800" />
+    </div>
+    <div className="p-4 border border-neutral-700 bg-neutral-900 text-center">
+      <div className="text-white font-bold">Core Layer</div>
+      <div className="text-neutral-500 text-xs mt-1">Repository, refs, working tree, index operations</div>
+    </div>
+    <div className="flex justify-center">
+      <div className="w-px h-8 bg-neutral-800" />
+    </div>
+    <div className="p-4 border border-neutral-800 bg-neutral-950 text-center">
+      <div className="text-white font-bold">Object Store</div>
+      <div className="text-neutral-500 text-xs mt-1">Content-addressable storage, Blake3 hashing</div>
+    </div>
+    <div className="flex justify-center">
+      <div className="w-px h-8 bg-neutral-800" />
+    </div>
+    <div className="p-4 border border-neutral-900 text-center">
+      <div className="text-neutral-500 font-bold">Filesystem</div>
+      <div className="text-neutral-700 text-xs mt-1">I/O operations, .asl directory structure</div>
+    </div>
+  </div>
+</div>
+
+---
+
+## Layer Details
+
+### CLI Layer
+
+The CLI layer handles user interaction:
+
+- **Argument parsing**: Flag processing, subcommand routing
+- **Configuration loading**: Reading from config files and environment
+- **Output formatting**: Pretty printing, JSON output, terminal colors
+- **Error presentation**: User-friendly error messages
+
+```go
+// cmd/asl/main.go
+func main() {
+    cli.Run(os.Args)
+}
+```
+
+### Command Layer
+
+High-level commands that compose core operations:
+
+- **Save**: Snapshot working tree changes to a new commit
+- **Merge**: Three-way merge with conflict handling
+- **Stack**: Navigate and manipulate commit stacks
+- **Branch**: Create, delete, and switch branches
+
+### Core Layer
+
+The heart of Astral's functionality:
+
+- **Repository**: Overall repository state and operations
+- **Refs**: Branch and tag management
+- **Working Tree**: File status, diff computation
+- **Commit Graph**: History traversal and analysis
+
+### Object Store
+
+The content-addressable storage layer:
+
+- **Blobs**: Raw file content storage
+- **Trees**: Directory structure representation  
+- **Commits**: Snapshot metadata
+
+---
+
+## Directory Structure
+
+The `.asl` directory contains all repository data:
+
+<div className="not-prose my-6 font-mono text-sm">
+  <div className="border border-neutral-900">
+    <div className="bg-neutral-950 px-4 py-2 border-b border-neutral-900 text-neutral-500">
+      .asl/
+    </div>
+    <div className="divide-y divide-neutral-900">
+      <div className="px-4 py-2 flex items-center gap-4">
+        <span className="text-neutral-700 w-8">├──</span>
+        <span className="text-white flex-1">objects/</span>
+        <span className="text-neutral-600 text-xs">Content-addressable storage</span>
+      </div>
+      <div className="px-4 py-2 flex items-center gap-4">
+        <span className="text-neutral-800 w-8">│</span>
+        <span className="text-neutral-700 w-8">├──</span>
+        <span className="text-neutral-400">8f/</span>
+        <span className="text-neutral-700 text-xs">Objects by first 2 hash chars</span>
+      </div>
+      <div className="px-4 py-2 flex items-center gap-4">
+        <span className="text-neutral-800 w-8">│</span>
+        <span className="text-neutral-700 w-8">└──</span>
+        <span className="text-neutral-400">pack/</span>
+        <span className="text-neutral-700 text-xs">Packed objects for efficiency</span>
+      </div>
+      <div className="px-4 py-2 flex items-center gap-4">
+        <span className="text-neutral-700 w-8">├──</span>
+        <span className="text-white flex-1">refs/</span>
+        <span className="text-neutral-600 text-xs">Branch and tag pointers</span>
+      </div>
+      <div className="px-4 py-2 flex items-center gap-4">
+        <span className="text-neutral-800 w-8">│</span>
+        <span className="text-neutral-700 w-8">├──</span>
+        <span className="text-neutral-400">heads/</span>
+        <span className="text-neutral-700 text-xs">Branch references</span>
+      </div>
+      <div className="px-4 py-2 flex items-center gap-4">
+        <span className="text-neutral-800 w-8">│</span>
+        <span className="text-neutral-700 w-8">└──</span>
+        <span className="text-neutral-400">tags/</span>
+        <span className="text-neutral-700 text-xs">Tag references</span>
+      </div>
+      <div className="px-4 py-2 flex items-center gap-4">
+        <span className="text-neutral-700 w-8">├──</span>
+        <span className="text-white flex-1">HEAD</span>
+        <span className="text-neutral-600 text-xs">Current branch reference</span>
+      </div>
+      <div className="px-4 py-2 flex items-center gap-4">
+        <span className="text-neutral-700 w-8">└──</span>
+        <span className="text-white flex-1">config</span>
+        <span className="text-neutral-600 text-xs">Repository configuration</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+---
+
+## Key Design Decisions
+
+<div className="not-prose grid md:grid-cols-2 gap-6 my-10">
+  <div className="p-6 border border-neutral-900 bg-neutral-950">
+    <div className="text-white font-bold mb-3">Lock-Free Operations</div>
+    <p className="text-neutral-500 text-sm">
+      Astral uses optimistic concurrency. Most operations can proceed without locks, 
+      with conflict detection at write time.
+    </p>
+  </div>
+  <div className="p-6 border border-neutral-900 bg-neutral-950">
+    <div className="text-white font-bold mb-3">Parallel by Default</div>
+    <p className="text-neutral-500 text-sm">
+      Status checks, diff computation, and object hashing leverage all available CPU cores.
+    </p>
+  </div>
+  <div className="p-6 border border-neutral-900 bg-neutral-950">
+    <div className="text-white font-bold mb-3">Minimal Dependencies</div>
+    <p className="text-neutral-500 text-sm">
+      Astral has no runtime dependencies. A single static binary works everywhere.
+    </p>
+  </div>
+  <div className="p-6 border border-neutral-900 bg-neutral-950">
+    <div className="text-white font-bold mb-3">Testable Architecture</div>
+    <p className="text-neutral-500 text-sm">
+      Clear layer boundaries enable unit testing at each level with minimal mocking.
+    </p>
+  </div>
+</div>
+
+---
+
+## Next Steps
+
+<div className="not-prose my-8 flex gap-4">
+  <a href="/docs/architecture/hashing" className="flex-1 p-5 border border-neutral-900 bg-black hover:border-neutral-700 transition-colors">
+    <div className="font-mono text-[10px] text-neutral-600 uppercase tracking-widest mb-2">Deep Dive</div>
+    <div className="text-white font-bold">Blake3 Hashing →</div>
+  </a>
+  <a href="/docs/concepts/object-store" className="flex-1 p-5 border border-neutral-900 bg-black hover:border-neutral-700 transition-colors">
+    <div className="font-mono text-[10px] text-neutral-600 uppercase tracking-widest mb-2">Concept</div>
+    <div className="text-white font-bold">Object Store →</div>
+  </a>
+</div>

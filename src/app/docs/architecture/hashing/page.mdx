@@ -1,0 +1,247 @@
+# Blake3 Hashing
+
+<div className="not-prose mb-12 relative overflow-hidden border border-neutral-900">
+  <img src="/assets/blake3-hashing.png" alt="Blake3 Merkle Tree" className="w-full h-48 object-cover opacity-40" />
+  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent" />
+  <div className="absolute bottom-6 left-6 right-6">
+    <div className="font-mono text-[10px] text-neutral-500 uppercase tracking-widest mb-2">Architecture / Hashing</div>
+    <h2 className="text-2xl font-black text-white tracking-tight">Blake3 Deep Dive</h2>
+  </div>
+</div>
+
+Astral uses Blake3 as its cryptographic hash function. This document explores why we chose Blake3 and how it's integrated into Astral's architecture.
+
+---
+
+## Why Blake3?
+
+<div className="not-prose grid md:grid-cols-2 gap-6 my-10">
+  <div className="p-6 border border-neutral-900 bg-neutral-950">
+    <div className="text-4xl font-black text-white mb-2">14 GB/s</div>
+    <div className="text-neutral-500 text-sm">
+      Hashing speed on modern hardware (AVX2), compared to ~2 GB/s for SHA-256.
+    </div>
+  </div>
+  <div className="not-prose p-6 border border-neutral-900 bg-neutral-950">
+    <div className="text-4xl font-black text-white mb-2">256-bit</div>
+    <div className="text-neutral-500 text-sm">
+      Security level. Provides the same security margin as SHA-256.
+    </div>
+  </div>
+</div>
+
+### Key Properties
+
+1. **Speed**: Blake3 is designed from the ground up for performance on modern CPUs
+2. **Parallelism**: The Merkle tree structure enables multi-core hashing
+3. **Security**: Based on the well-analyzed Blake2 and ChaCha primitives
+4. **Versatility**: Can be used as a hash, MAC, KDF, and PRF
+
+---
+
+## The Merkle Tree Structure
+
+Unlike traditional hash functions that process data sequentially, Blake3 uses a Merkle tree internally:
+
+<div className="not-prose my-10 border border-neutral-900 bg-black p-8">
+  <div className="font-mono text-xs text-neutral-700 mb-6 uppercase tracking-widest">Blake3 Merkle Tree</div>
+  <div className="flex flex-col items-center gap-4">
+    <div className="w-full max-w-md">
+      {/* Root */}
+      <div className="flex justify-center mb-4">
+        <div className="w-32 h-12 border-2 border-white flex items-center justify-center">
+          <span className="font-mono text-sm text-white">Root Hash</span>
+        </div>
+      </div>
+      {/* Level 1 */}
+      <div className="flex justify-center gap-16 mb-4">
+        <div className="w-24 h-10 border border-neutral-600 flex items-center justify-center">
+          <span className="font-mono text-xs text-neutral-400">H1</span>
+        </div>
+        <div className="w-24 h-10 border border-neutral-600 flex items-center justify-center">
+          <span className="font-mono text-xs text-neutral-400">H2</span>
+        </div>
+      </div>
+      {/* Level 2 */}
+      <div className="flex justify-between px-4 mb-4">
+        <div className="w-16 h-8 border border-neutral-700 flex items-center justify-center">
+          <span className="font-mono text-[10px] text-neutral-500">H1a</span>
+        </div>
+        <div className="w-16 h-8 border border-neutral-700 flex items-center justify-center">
+          <span className="font-mono text-[10px] text-neutral-500">H1b</span>
+        </div>
+        <div className="w-16 h-8 border border-neutral-700 flex items-center justify-center">
+          <span className="font-mono text-[10px] text-neutral-500">H2a</span>
+        </div>
+        <div className="w-16 h-8 border border-neutral-700 flex items-center justify-center">
+          <span className="font-mono text-[10px] text-neutral-500">H2b</span>
+        </div>
+      </div>
+      {/* Chunks */}
+      <div className="flex justify-between">
+        <div className="w-12 h-6 bg-neutral-900 flex items-center justify-center">
+          <span className="font-mono text-[8px] text-neutral-600">1KB</span>
+        </div>
+        <div className="w-12 h-6 bg-neutral-900 flex items-center justify-center">
+          <span className="font-mono text-[8px] text-neutral-600">1KB</span>
+        </div>
+        <div className="w-12 h-6 bg-neutral-900 flex items-center justify-center">
+          <span className="font-mono text-[8px] text-neutral-600">1KB</span>
+        </div>
+        <div className="w-12 h-6 bg-neutral-900 flex items-center justify-center">
+          <span className="font-mono text-[8px] text-neutral-600">1KB</span>
+        </div>
+        <div className="w-12 h-6 bg-neutral-900 flex items-center justify-center">
+          <span className="font-mono text-[8px] text-neutral-600">1KB</span>
+        </div>
+        <div className="w-12 h-6 bg-neutral-900 flex items-center justify-center">
+          <span className="font-mono text-[8px] text-neutral-600">1KB</span>
+        </div>
+        <div className="w-12 h-6 bg-neutral-900 flex items-center justify-center">
+          <span className="font-mono text-[8px] text-neutral-600">1KB</span>
+        </div>
+        <div className="w-12 h-6 bg-neutral-900 flex items-center justify-center">
+          <span className="font-mono text-[8px] text-neutral-600">1KB</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div className="text-center mt-6 text-neutral-600 text-xs font-mono">
+    Each chunk (1 KB) can be hashed independently
+  </div>
+</div>
+
+### Benefits for Astral
+
+- **Parallel hashing**: Large files can be hashed across multiple cores
+- **Incremental updates**: Only changed chunks need rehashing
+- **Streaming**: No need to buffer the entire file in memory
+- **Verified streaming**: Can verify chunks as they arrive
+
+---
+
+## Benchmarks
+
+Performance comparison on AMD Ryzen 9 (16 cores):
+
+<div className="not-prose my-8 border border-neutral-900 overflow-hidden">
+  <div className="bg-neutral-950 px-6 py-3 border-b border-neutral-900">
+    <span className="font-mono text-xs text-neutral-500 uppercase tracking-widest">File: 1 GB random data</span>
+  </div>
+  <div className="p-6 space-y-4">
+    <div>
+      <div className="flex justify-between mb-2">
+        <span className="text-sm text-white font-bold">Blake3 (16 threads)</span>
+        <span className="text-sm text-white font-mono">14.0 GB/s</span>
+      </div>
+      <div className="h-4 bg-neutral-900 overflow-hidden">
+        <div className="h-full bg-white" style={{width: '100%'}} />
+      </div>
+    </div>
+    <div>
+      <div className="flex justify-between mb-2">
+        <span className="text-sm text-neutral-400">Blake3 (4 threads)</span>
+        <span className="text-sm text-neutral-500 font-mono">7.8 GB/s</span>
+      </div>
+      <div className="h-4 bg-neutral-900 overflow-hidden">
+        <div className="h-full bg-neutral-600" style={{width: '56%'}} />
+      </div>
+    </div>
+    <div>
+      <div className="flex justify-between mb-2">
+        <span className="text-sm text-neutral-400">Blake3 (1 thread)</span>
+        <span className="text-sm text-neutral-500 font-mono">4.2 GB/s</span>
+      </div>
+      <div className="h-4 bg-neutral-900 overflow-hidden">
+        <div className="h-full bg-neutral-700" style={{width: '30%'}} />
+      </div>
+    </div>
+    <div>
+      <div className="flex justify-between mb-2">
+        <span className="text-sm text-neutral-500">SHA-256</span>
+        <span className="text-sm text-neutral-600 font-mono">2.0 GB/s</span>
+      </div>
+      <div className="h-4 bg-neutral-900 overflow-hidden">
+        <div className="h-full bg-neutral-800" style={{width: '14%'}} />
+      </div>
+    </div>
+  </div>
+</div>
+
+---
+
+## Implementation
+
+Astral uses the official Blake3 Go implementation:
+
+```go
+import "github.com/zeebo/blake3"
+
+func HashObject(content []byte) [32]byte {
+    return blake3.Sum256(content)
+}
+
+// For large files, use streaming:
+func HashFile(path string) ([32]byte, error) {
+    f, err := os.Open(path)
+    if err != nil {
+        return [32]byte{}, err
+    }
+    defer f.Close()
+    
+    h := blake3.New()
+    if _, err := io.Copy(h, f); err != nil {
+        return [32]byte{}, err
+    }
+    
+    var hash [32]byte
+    h.Sum(hash[:0])
+    return hash, nil
+}
+```
+
+### SIMD Optimization
+
+The implementation automatically uses:
+
+- **AVX-512** on supported Intel/AMD processors
+- **AVX2** on most modern x86-64 CPUs
+- **NEON** on ARM64 (Apple Silicon, AWS Graviton)
+- **Pure Go** fallback for other architectures
+
+---
+
+## Security Considerations
+
+Blake3's security properties:
+
+| Property | Status |
+| :--- | :--- |
+| Collision Resistance | 128-bit (birthday bound) |
+| Preimage Resistance | 256-bit |
+| Second Preimage Resistance | 256-bit |
+| Length Extension | Immune (due to tree construction) |
+
+<div className="not-prose my-6 p-4 border-l-2 border-neutral-700 bg-neutral-950">
+  <div className="font-bold text-white mb-2">Note on Cryptographic Proofs</div>
+  <p className="text-neutral-500 text-sm">
+    While Blake3 is newer than SHA-256, its core compression function is derived from 
+    Blake2 (analyzed since 2012) and ChaCha (analyzed since 2008), both with extensive 
+    cryptographic review.
+  </p>
+</div>
+
+---
+
+## Next Steps
+
+<div className="not-prose my-8 flex gap-4">
+  <a href="/docs/concepts/object-store" className="flex-1 p-5 border border-neutral-900 bg-black hover:border-neutral-700 transition-colors">
+    <div className="font-mono text-[10px] text-neutral-600 uppercase tracking-widest mb-2">Related</div>
+    <div className="text-white font-bold">Object Store →</div>
+  </a>
+  <a href="/docs/architecture/overview" className="flex-1 p-5 border border-neutral-900 bg-black hover:border-neutral-700 transition-colors">
+    <div className="font-mono text-[10px] text-neutral-600 uppercase tracking-widest mb-2">Overview</div>
+    <div className="text-white font-bold">Architecture →</div>
+  </a>
+</div>

@@ -1,0 +1,297 @@
+# Configuration
+
+<div className="not-prose mb-8 p-4 border border-neutral-900 bg-neutral-950">
+  <div className="font-mono text-xs text-neutral-500 uppercase tracking-widest mb-2">Reference / Configuration</div>
+  <p className="text-neutral-400 text-sm">Configure Astral's behavior through files and environment variables.</p>
+</div>
+
+Astral can be configured at multiple levels: system-wide, user-level, and per-repository. This document covers all configuration options.
+
+---
+
+## Configuration Hierarchy
+
+Configuration is loaded in this order (later overrides earlier):
+
+<div className="not-prose my-8 border border-neutral-900 bg-black p-6">
+  <div className="space-y-3">
+    <div className="flex items-center gap-4">
+      <span className="font-mono text-neutral-600 text-xs w-16">1.</span>
+      <div className="flex-1 p-3 border border-neutral-800">
+        <span className="text-neutral-500">/etc/asl/config</span>
+        <span className="text-neutral-700 text-xs ml-4">System-wide defaults</span>
+      </div>
+    </div>
+    <div className="flex items-center gap-4">
+      <span className="font-mono text-neutral-600 text-xs w-16">2.</span>
+      <div className="flex-1 p-3 border border-neutral-700 bg-neutral-950">
+        <span className="text-neutral-400">~/.aslconfig</span>
+        <span className="text-neutral-600 text-xs ml-4">User configuration</span>
+      </div>
+    </div>
+    <div className="flex items-center gap-4">
+      <span className="font-mono text-neutral-600 text-xs w-16">3.</span>
+      <div className="flex-1 p-3 border border-neutral-600 bg-neutral-900">
+        <span className="text-white">.asl/config</span>
+        <span className="text-neutral-500 text-xs ml-4">Repository-specific</span>
+      </div>
+    </div>
+    <div className="flex items-center gap-4">
+      <span className="font-mono text-neutral-600 text-xs w-16">4.</span>
+      <div className="flex-1 p-3 border border-white">
+        <span className="text-white">Environment Variables</span>
+        <span className="text-neutral-400 text-xs ml-4">Highest priority</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+---
+
+## Configuration File Format
+
+Astral uses a simple key-value format:
+
+```ini
+# ~/.aslconfig
+
+[user]
+    name = John Doe
+    email = john@example.com
+
+[core]
+    editor = vim
+    pager = less
+
+[diff]
+    tool = vimdiff
+```
+
+---
+
+## Core Settings
+
+### User Identity
+
+Required for creating commits:
+
+```ini
+[user]
+    name = Your Name
+    email = you@example.com
+```
+
+| Key | Description | Default |
+| :--- | :--- | :--- |
+| `user.name` | Name for commit attribution | (required) |
+| `user.email` | Email for commit attribution | (required) |
+
+### Core Behavior
+
+```ini
+[core]
+    editor = vim              # Editor for commit messages
+    pager = less              # Pager for log and diff
+    autocrlf = false          # Line ending conversion
+    filemode = true           # Track file permissions
+    ignorecase = false        # Case-sensitive paths
+```
+
+<div className="not-prose my-8">
+  <div className="border border-neutral-900 divide-y divide-neutral-900 text-sm">
+    <div className="grid grid-cols-3 bg-neutral-950">
+      <div className="px-4 py-3 font-bold text-white text-xs uppercase tracking-wider">Key</div>
+      <div className="px-4 py-3 font-bold text-white text-xs uppercase tracking-wider">Description</div>
+      <div className="px-4 py-3 font-bold text-white text-xs uppercase tracking-wider">Default</div>
+    </div>
+    <div className="grid grid-cols-3">
+      <div className="px-4 py-2 font-mono text-white">core.editor</div>
+      <div className="px-4 py-2 text-neutral-400">Editor for messages</div>
+      <div className="px-4 py-2 font-mono text-neutral-600">$EDITOR or vi</div>
+    </div>
+    <div className="grid grid-cols-3">
+      <div className="px-4 py-2 font-mono text-white">core.pager</div>
+      <div className="px-4 py-2 text-neutral-400">Pager for output</div>
+      <div className="px-4 py-2 font-mono text-neutral-600">less</div>
+    </div>
+    <div className="grid grid-cols-3">
+      <div className="px-4 py-2 font-mono text-white">core.autocrlf</div>
+      <div className="px-4 py-2 text-neutral-400">Line ending conversion</div>
+      <div className="px-4 py-2 font-mono text-neutral-600">false</div>
+    </div>
+  </div>
+</div>
+
+---
+
+## Diff & Merge Settings
+
+### Diff Configuration
+
+```ini
+[diff]
+    tool = vimdiff            # External diff tool
+    algorithm = histogram     # Diff algorithm
+    color = true              # Colored output
+```
+
+### Merge Configuration
+
+```ini
+[merge]
+    tool = vimdiff            # External merge tool
+    conflictstyle = diff3     # Conflict marker style
+```
+
+---
+
+## Remote Settings
+
+Configure remote repositories:
+
+```ini
+[remote "origin"]
+    url = https://github.com/user/repo.git
+    fetch = +refs/heads/*:refs/remotes/origin/*
+
+[remote "upstream"]
+    url = https://github.com/org/repo.git
+```
+
+---
+
+## Environment Variables
+
+Override any configuration with environment variables:
+
+| Variable | Overrides | Example |
+| :--- | :--- | :--- |
+| `ASL_AUTHOR_NAME` | user.name | `ASL_AUTHOR_NAME="John"` |
+| `ASL_AUTHOR_EMAIL` | user.email | `ASL_AUTHOR_EMAIL="j@x.com"` |
+| `ASL_EDITOR` | core.editor | `ASL_EDITOR="nvim"` |
+| `ASL_DIR` | Repository path | `ASL_DIR="/path/to/.asl"` |
+| `ASL_NO_COLOR` | Disable colors | `ASL_NO_COLOR=1` |
+
+```bash
+# Example: Override author for a single command
+ASL_AUTHOR_NAME="Bot" ASL_AUTHOR_EMAIL="bot@ci.com" asl save -m "Automated update"
+```
+
+---
+
+## Managing Configuration
+
+### View Settings
+
+```bash
+# List all settings
+asl config --list
+
+# Get specific value
+asl config user.name
+
+# Show where setting comes from
+asl config --show-origin user.email
+```
+
+### Set Values
+
+```bash
+# Set global (user) setting
+asl config --global user.name "John Doe"
+
+# Set local (repo) setting
+asl config --local core.editor "code --wait"
+
+# Set system setting (requires root)
+sudo asl config --system core.pager "less"
+```
+
+### Remove Values
+
+```bash
+# Remove a setting
+asl config --unset user.name
+
+# Remove entire section
+asl config --remove-section remote.old
+```
+
+---
+
+## Ignore Patterns
+
+The `.aslignore` file specifies intentionally untracked files:
+
+```gitignore
+# .aslignore
+
+# Build outputs
+/build/
+/dist/
+*.o
+*.exe
+
+# Dependencies
+/node_modules/
+/vendor/
+
+# IDE files
+.idea/
+.vscode/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+```
+
+<div className="not-prose my-6 p-4 border-l-2 border-neutral-700 bg-neutral-950">
+  <div className="font-bold text-white mb-2">Pattern Syntax</div>
+  <ul className="text-neutral-500 text-sm space-y-1">
+    <li><code className="text-white bg-neutral-900 px-1">*</code> matches any sequence except /</li>
+    <li><code className="text-white bg-neutral-900 px-1">**</code> matches any sequence including /</li>
+    <li><code className="text-white bg-neutral-900 px-1">?</code> matches single character</li>
+    <li><code className="text-white bg-neutral-900 px-1">/</code> at start anchors to root</li>
+    <li><code className="text-white bg-neutral-900 px-1">/</code> at end matches directories only</li>
+    <li><code className="text-white bg-neutral-900 px-1">!</code> negates a pattern</li>
+  </ul>
+</div>
+
+---
+
+## Aliases
+
+Create command shortcuts:
+
+```ini
+[alias]
+    s = status
+    c = save
+    l = log --oneline -10
+    lg = log --oneline --graph
+    co = switch
+    unstage = reset HEAD --
+```
+
+Usage:
+
+```bash
+asl s        # Same as: asl status
+asl lg       # Same as: asl log --oneline --graph
+```
+
+---
+
+## Next Steps
+
+<div className="not-prose my-8 flex gap-4">
+  <a href="/docs/reference/cli" className="flex-1 p-5 border border-neutral-900 bg-black hover:border-neutral-700 transition-colors">
+    <div className="font-mono text-[10px] text-neutral-600 uppercase tracking-widest mb-2">Reference</div>
+    <div className="text-white font-bold">CLI Commands →</div>
+  </a>
+  <a href="/docs/quick-start" className="flex-1 p-5 border border-neutral-900 bg-black hover:border-neutral-700 transition-colors">
+    <div className="font-mono text-[10px] text-neutral-600 uppercase tracking-widest mb-2">Guide</div>
+    <div className="text-white font-bold">Quick Start →</div>
+  </a>
+</div>

@@ -1,0 +1,246 @@
+# Merging
+
+<div className="not-prose mb-12 relative overflow-hidden border border-neutral-900">
+  <img src="/assets/vcs-visualization.png" alt="Merging Visualization" className="w-full h-48 object-cover opacity-40" />
+  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent" />
+  <div className="absolute bottom-6 left-6 right-6">
+    <div className="font-mono text-[10px] text-neutral-500 uppercase tracking-widest mb-2">Core Concepts / Merging</div>
+    <h2 className="text-2xl font-black text-white tracking-tight">Three-Way Merge</h2>
+  </div>
+</div>
+
+Merging is how separate lines of development come together. Astral uses a sophisticated **three-way merge** algorithm that intelligently combines changes and clearly identifies conflicts when they occur.
+
+---
+
+## The Three-Way Merge
+
+When merging two branches, Astral looks at three versions:
+
+<div className="not-prose my-10 border border-neutral-900 bg-black p-8">
+  <div className="font-mono text-xs text-neutral-700 mb-6 uppercase tracking-widest">Merge Diagram</div>
+  <div className="flex items-center justify-center gap-12">
+    <div className="text-center">
+      <div className="w-20 h-20 border border-neutral-700 bg-neutral-900 flex items-center justify-center mb-3">
+        <span className="text-white font-bold">Ours</span>
+      </div>
+      <div className="text-neutral-500 text-xs">Your changes</div>
+    </div>
+    <div className="text-center">
+      <div className="w-20 h-20 border border-neutral-800 bg-neutral-950 flex items-center justify-center mb-3">
+        <span className="text-neutral-500 font-bold">Base</span>
+      </div>
+      <div className="text-neutral-600 text-xs">Common ancestor</div>
+    </div>
+    <div className="text-center">
+      <div className="w-20 h-20 border border-neutral-700 bg-neutral-900 flex items-center justify-center mb-3">
+        <span className="text-white font-bold">Theirs</span>
+      </div>
+      <div className="text-neutral-500 text-xs">Their changes</div>
+    </div>
+  </div>
+  <div className="flex justify-center mt-8">
+    <div className="text-center">
+      <div className="text-neutral-700 text-xl mb-2">↓ merge ↓</div>
+      <div className="w-24 h-12 border-2 border-white bg-neutral-950 flex items-center justify-center">
+        <span className="text-white font-bold text-sm">Result</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+### How It Works
+
+1. **Find Base**: Identify the common ancestor of both branches
+2. **Diff Both Sides**: Calculate what changed in each branch since the base
+3. **Apply Non-Conflicts**: Changes that don't overlap are applied automatically
+4. **Mark Conflicts**: Overlapping changes are marked for manual resolution
+
+---
+
+## Performing a Merge
+
+### Basic Merge
+
+```bash
+# Switch to target branch
+asl switch main
+
+# Merge feature branch
+asl merge feature-auth
+```
+
+<div className="not-prose my-6 p-4 border border-neutral-800 bg-black">
+  <div className="font-mono text-xs text-neutral-600 uppercase tracking-widest mb-3">Successful Merge</div>
+  <pre className="font-mono text-sm text-neutral-400">
+{`$ asl merge feature-auth
+
+Merging 'feature-auth' into 'main'...
+
+Auto-merging src/auth/login.go
+Auto-merging src/db/users.go
+
+✓ Merge completed: 8f2a1c3d
+  2 files merged automatically`}
+  </pre>
+</div>
+
+### Merge with Conflicts
+
+When conflicts occur:
+
+```bash
+$ asl merge feature-auth
+
+Merging 'feature-auth' into 'main'...
+
+Auto-merging src/auth/login.go
+CONFLICT (content): Merge conflict in src/config/settings.go
+
+✗ Automatic merge failed
+  1 conflict needs resolution
+  
+Use 'asl status' to see conflicts
+Use 'asl resolve' after fixing
+```
+
+---
+
+## Resolving Conflicts
+
+### View Conflicts
+
+```bash
+asl status
+
+# Output shows:
+# Unmerged paths:
+#   both modified:   src/config/settings.go
+```
+
+### Conflict Markers
+
+Conflicting files contain markers:
+
+<div className="not-prose my-6 p-4 border border-neutral-800 bg-black">
+  <div className="font-mono text-xs text-neutral-600 uppercase tracking-widest mb-3">Conflict Markers</div>
+  <pre className="font-mono text-sm">
+<span className="text-neutral-600">{"<<<<<<< OURS (main)"}</span>
+<span className="text-white">maxConnections = 100</span>
+<span className="text-neutral-600">{"======="}</span>
+<span className="text-neutral-400">maxConnections = 200</span>
+<span className="text-neutral-600">{">>>>>>> THEIRS (feature-auth)"}</span>
+  </pre>
+</div>
+
+### Resolution Process
+
+1. **Edit the file**: Remove markers, keep the correct content
+2. **Mark as resolved**: `asl resolve src/config/settings.go`
+3. **Complete the merge**: `asl merge --continue`
+
+```bash
+# After editing the file
+asl resolve src/config/settings.go
+
+# Continue the merge
+asl merge --continue
+```
+
+---
+
+## Merge Strategies
+
+### Fast-Forward Merge
+
+When the target branch hasn't diverged:
+
+```bash
+asl merge feature-auth --ff
+
+# Result: Just moves the pointer, no merge commit
+```
+
+<div className="not-prose my-6 p-4 border-l-2 border-neutral-700 bg-neutral-950">
+  <div className="font-bold text-white mb-2">When to Use</div>
+  <p className="text-neutral-400 text-sm">
+    Fast-forward is cleanest when your feature is purely additive and main hasn't changed.
+  </p>
+</div>
+
+### No Fast-Forward
+
+Force a merge commit even when fast-forward is possible:
+
+```bash
+asl merge feature-auth --no-ff
+
+# Result: Always creates a merge commit
+```
+
+### Squash Merge
+
+Combine all commits into one:
+
+```bash
+asl merge feature-auth --squash
+
+# Result: All changes applied as one commit
+```
+
+---
+
+## Aborting a Merge
+
+If things go wrong:
+
+```bash
+# Abort and return to pre-merge state
+asl merge --abort
+```
+
+---
+
+## Best Practices
+
+<div className="not-prose grid md:grid-cols-2 gap-6 my-10">
+  <div className="p-6 border border-neutral-900 bg-neutral-950">
+    <div className="text-white font-bold mb-3">Small, Frequent Merges</div>
+    <p className="text-neutral-500 text-sm">
+      Merge early and often. Large divergence leads to complex conflicts.
+    </p>
+  </div>
+  <div className="p-6 border border-neutral-900 bg-neutral-950">
+    <div className="text-white font-bold mb-3">Test After Merge</div>
+    <p className="text-neutral-500 text-sm">
+      Always run your test suite after a merge, even if it was automatic.
+    </p>
+  </div>
+  <div className="p-6 border border-neutral-900 bg-neutral-950">
+    <div className="text-white font-bold mb-3">Meaningful Commit Messages</div>
+    <p className="text-neutral-500 text-sm">
+      Merge commits should summarize what was integrated and why.
+    </p>
+  </div>
+  <div className="p-6 border border-neutral-900 bg-neutral-950">
+    <div className="text-white font-bold mb-3">Consider Squashing</div>
+    <p className="text-neutral-500 text-sm">
+      For feature branches with many WIP commits, squash before merging.
+    </p>
+  </div>
+</div>
+
+---
+
+## Next Steps
+
+<div className="not-prose my-8 flex gap-4">
+  <a href="/docs/reference/cli" className="flex-1 p-5 border border-neutral-900 bg-black hover:border-neutral-700 transition-colors">
+    <div className="font-mono text-[10px] text-neutral-600 uppercase tracking-widest mb-2">Reference</div>
+    <div className="text-white font-bold">CLI Commands →</div>
+  </a>
+  <a href="/docs/architecture/overview" className="flex-1 p-5 border border-neutral-900 bg-black hover:border-neutral-700 transition-colors">
+    <div className="font-mono text-[10px] text-neutral-600 uppercase tracking-widest mb-2">Deep Dive</div>
+    <div className="text-white font-bold">Architecture Overview →</div>
+  </a>
+</div>

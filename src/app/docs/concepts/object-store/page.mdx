@@ -1,0 +1,255 @@
+# Object Store
+
+<div className="not-prose mb-12 relative overflow-hidden border border-neutral-900">
+  <img src="/assets/blake3-hashing.png" alt="Content-Addressable Storage" className="w-full h-48 object-cover opacity-40" />
+  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent" />
+  <div className="absolute bottom-6 left-6 right-6">
+    <div className="font-mono text-[10px] text-neutral-500 uppercase tracking-widest mb-2">Core Concepts / Object Store</div>
+    <h2 className="text-2xl font-black text-white tracking-tight">Content-Addressable Storage</h2>
+  </div>
+</div>
+
+At the heart of Astral lies the **Object Store**, a content-addressable storage system that forms the foundation for all versioning operations. Understanding this layer helps you appreciate why Astral is both fast and reliable.
+
+---
+
+## What is Content-Addressable Storage?
+
+Instead of storing files by name, Astral stores everything by its **cryptographic hash**—a unique fingerprint derived from the content itself.
+
+<div className="not-prose my-10 border border-neutral-900 bg-black p-8">
+  <div className="font-mono text-xs text-neutral-700 mb-6 uppercase tracking-widest">Content → Hash → Storage</div>
+  <div className="grid grid-cols-3 gap-8 items-center">
+    <div className="text-center">
+      <div className="w-16 h-16 border border-neutral-800 bg-neutral-950 flex items-center justify-center mx-auto mb-3">
+        <span className="font-mono text-neutral-500 text-sm">file</span>
+      </div>
+      <div className="text-neutral-400 text-sm">Your Content</div>
+      <div className="font-mono text-xs text-neutral-600 mt-1">"Hello, World"</div>
+    </div>
+    <div className="text-center">
+      <div className="text-neutral-700 text-2xl mb-2">→</div>
+      <div className="text-neutral-600 text-xs font-mono">Blake3 Hash</div>
+    </div>
+    <div className="text-center">
+      <div className="w-full h-16 border border-neutral-800 bg-neutral-950 flex items-center justify-center mx-auto mb-3 px-4">
+        <span className="font-mono text-white text-xs truncate">8f2a1c3d4e5f...</span>
+      </div>
+      <div className="text-neutral-400 text-sm">Object ID</div>
+      <div className="font-mono text-xs text-neutral-600 mt-1">Unique identifier</div>
+    </div>
+  </div>
+</div>
+
+### Key Properties
+
+1. **Deterministic**: Same content always produces the same hash
+2. **Collision-resistant**: Different content produces different hashes
+3. **Fast**: Blake3 hashes at ~14 GB/s
+4. **Secure**: Cryptographically strong hashing
+
+---
+
+## Object Types
+
+Astral stores three types of objects:
+
+<div className="not-prose grid md:grid-cols-3 gap-6 my-10">
+  <div className="p-6 border border-neutral-900 bg-neutral-950">
+    <div className="w-12 h-12 border border-neutral-800 flex items-center justify-center mb-4">
+      <span className="text-white text-lg">□</span>
+    </div>
+    <div className="text-white font-bold mb-2">Blob</div>
+    <p className="text-neutral-500 text-sm">
+      Raw file content. The actual bytes of your files, compressed and stored by hash.
+    </p>
+  </div>
+  <div className="p-6 border border-neutral-900 bg-neutral-950">
+    <div className="w-12 h-12 border border-neutral-800 flex items-center justify-center mb-4">
+      <span className="text-white text-lg">▤</span>
+    </div>
+    <div className="text-white font-bold mb-2">Tree</div>
+    <p className="text-neutral-500 text-sm">
+      Directory structure. Maps file names to blob hashes, creating the filesystem hierarchy.
+    </p>
+  </div>
+  <div className="p-6 border border-neutral-900 bg-neutral-950">
+    <div className="w-12 h-12 border border-neutral-800 flex items-center justify-center mb-4">
+      <span className="text-white text-lg">◉</span>
+    </div>
+    <div className="text-white font-bold mb-2">Commit</div>
+    <p className="text-neutral-500 text-sm">
+      A snapshot in time. Points to a tree and contains metadata (author, message, parent).
+    </p>
+  </div>
+</div>
+
+---
+
+## How It Works
+
+### Saving a File
+
+When you save a file, Astral:
+
+```
+1. Reads the file content
+2. Computes the Blake3 hash
+3. If the hash exists → reuse (deduplication!)
+4. If new → compress and store the blob
+5. Update the tree to reference this blob
+```
+
+<div className="not-prose my-6 p-4 border border-neutral-900 bg-black">
+  <div className="font-mono text-xs text-neutral-600 uppercase tracking-widest mb-3">Object Storage Path</div>
+  <pre className="font-mono text-sm text-neutral-400">
+{`.asl/objects/
+├── 8f/
+│   └── 2a1c3d4e5f6789...  ← First 2 chars as directory
+├── 4b/
+│   └── 1d9e2a3b4c5678...
+└── 1a/
+    └── 2b3c4d5e6f7890...`}
+  </pre>
+</div>
+
+### Automatic Deduplication
+
+If you have 100 copies of the same file across different commits, Astral stores it **once**:
+
+```bash
+# All these identical files share one blob
+project-v1/config.json    → 8f2a1c3d
+project-v2/config.json    → 8f2a1c3d  (same hash = same blob)
+project-v3/config.json    → 8f2a1c3d  (reused, not re-stored)
+```
+
+---
+
+## Blake3 Performance
+
+Astral uses Blake3, a modern cryptographic hash function designed for speed:
+
+<div className="not-prose my-8 border border-neutral-900 overflow-hidden">
+  <div className="bg-neutral-950 px-6 py-3 border-b border-neutral-900">
+    <span className="font-mono text-xs text-neutral-500 uppercase tracking-widest">Hashing Benchmark</span>
+  </div>
+  <div className="p-6">
+    <div className="space-y-4">
+      <div>
+        <div className="flex justify-between mb-2">
+          <span className="text-sm text-white font-medium">Blake3 (Astral)</span>
+          <span className="text-sm text-neutral-400 font-mono">14.0 GB/s</span>
+        </div>
+        <div className="h-3 bg-neutral-900 overflow-hidden">
+          <div className="h-full bg-white" style={{width: '100%'}} />
+        </div>
+      </div>
+      <div>
+        <div className="flex justify-between mb-2">
+          <span className="text-sm text-neutral-500">SHA-256</span>
+          <span className="text-sm text-neutral-600 font-mono">2.0 GB/s</span>
+        </div>
+        <div className="h-3 bg-neutral-900 overflow-hidden">
+          <div className="h-full bg-neutral-700" style={{width: '14%'}} />
+        </div>
+      </div>
+      <div>
+        <div className="flex justify-between mb-2">
+          <span className="text-sm text-neutral-500">SHA-1 (Git)</span>
+          <span className="text-sm text-neutral-600 font-mono">1.5 GB/s</span>
+        </div>
+        <div className="h-3 bg-neutral-900 overflow-hidden">
+          <div className="h-full bg-neutral-700" style={{width: '11%'}} />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+### Why Blake3?
+
+- **Parallel by design**: Takes advantage of multi-core CPUs
+- **Secure**: 256-bit security level
+- **Incremental**: Can hash streaming data
+- **Versatile**: Works as a general-purpose hash, MAC, and KDF
+
+---
+
+## Inspecting Objects
+
+Astral provides commands to inspect the object store:
+
+```bash
+# Show object type and content
+asl cat-object 8f2a1c3d
+
+# Show object type only
+asl cat-object -t 8f2a1c3d
+
+# Show object size
+asl cat-object -s 8f2a1c3d
+```
+
+<div className="not-prose my-6 p-4 border border-neutral-800 bg-black">
+  <div className="font-mono text-xs text-neutral-600 uppercase tracking-widest mb-3">Example Output</div>
+  <pre className="font-mono text-sm text-neutral-400">
+{`$ asl cat-object 8f2a1c3d
+
+Object Type: blob
+Size: 1,247 bytes
+Content:
+───────────────────
+Hello, World!
+This is my file content.
+───────────────────`}
+  </pre>
+</div>
+
+---
+
+## Implications
+
+Understanding the object store explains many of Astral's behaviors:
+
+<div className="not-prose grid md:grid-cols-2 gap-6 my-10">
+  <div className="p-6 border border-neutral-900 bg-neutral-950">
+    <div className="text-white font-bold mb-3">✓ Immutability</div>
+    <p className="text-neutral-500 text-sm">
+      Objects are never modified. A different hash means different content. History is append-only.
+    </p>
+  </div>
+  <div className="p-6 border border-neutral-900 bg-neutral-950">
+    <div className="text-white font-bold mb-3">✓ Integrity</div>
+    <p className="text-neutral-500 text-sm">
+      Every read verifies the hash. Corruption is detected immediately.
+    </p>
+  </div>
+  <div className="p-6 border border-neutral-900 bg-neutral-950">
+    <div className="text-white font-bold mb-3">✓ Efficiency</div>
+    <p className="text-neutral-500 text-sm">
+      Deduplication means large repos with similar files stay compact.
+    </p>
+  </div>
+  <div className="p-6 border border-neutral-900 bg-neutral-950">
+    <div className="text-white font-bold mb-3">✓ Speed</div>
+    <p className="text-neutral-500 text-sm">
+      Hash comparisons are instant. Checking if content exists is O(1).
+    </p>
+  </div>
+</div>
+
+---
+
+## Next Steps
+
+<div className="not-prose my-8 flex gap-4">
+  <a href="/docs/concepts/merging" className="flex-1 p-5 border border-neutral-900 bg-black hover:border-neutral-700 transition-colors">
+    <div className="font-mono text-[10px] text-neutral-600 uppercase tracking-widest mb-2">Next</div>
+    <div className="text-white font-bold">Merging →</div>
+  </a>
+  <a href="/docs/architecture/hashing" className="flex-1 p-5 border border-neutral-900 bg-black hover:border-neutral-700 transition-colors">
+    <div className="font-mono text-[10px] text-neutral-600 uppercase tracking-widest mb-2">Deep Dive</div>
+    <div className="text-white font-bold">Blake3 Hashing →</div>
+  </a>
+</div>

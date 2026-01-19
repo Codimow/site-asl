@@ -1,0 +1,182 @@
+# Introduction to Astral
+
+<div className="not-prose mb-12 relative overflow-hidden rounded-none border border-neutral-900">
+  <img src="/assets/docs-header.png" alt="Astral Documentation" className="w-full h-48 object-cover opacity-60" />
+  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
+  <div className="absolute bottom-6 left-6 right-6">
+    <div className="font-mono text-[10px] text-neutral-500 uppercase tracking-widest mb-2">Documentation / Introduction</div>
+    <h2 className="text-2xl font-black text-white tracking-tight">The Future of Version Control</h2>
+  </div>
+</div>
+
+**Astral** (command: `asl`) is a next-generation version control system that fundamentally reimagines how developers interact with their code history. Built on principles of **immutability**, **performance**, and **simplicity**, it provides a cleaner, more intuitive interface while maintaining the reliability demanded by modern software development.
+
+> *"Version control should be invisible. It should get out of your way and let you focus on what matters: writing code."*
+
+---
+
+## The Problem with Traditional VCS
+
+Every developer has experienced the frustration. You're deep in a complex feature, juggling multiple dependent changes, and suddenly you're lost in a maze of branches, rebases, and merge conflicts. The tools meant to help you have become obstacles.
+
+Traditional version control systems like Git were designed for a different era:
+
+- **The staging area** adds unnecessary cognitive overhead
+- **Branch management** becomes unwieldy at scale  
+- **SHA-1 hashing** is both slow and cryptographically compromised
+- **Graph-based history** makes simple operations complex
+
+Astral was born from the conviction that **it doesn't have to be this way**.
+
+---
+
+## Why Astral Exists
+
+<div className="not-prose grid md:grid-cols-2 gap-6 my-10">
+  <div className="p-6 border border-neutral-900 bg-neutral-950 group hover:border-neutral-700 transition-colors">
+    <div className="flex items-center gap-3 mb-4">
+      <div className="w-10 h-10 border border-neutral-800 flex items-center justify-center">
+        <span className="text-xl">⚡</span>
+      </div>
+      <h3 className="text-lg font-bold text-white">Performance First</h3>
+    </div>
+    <p className="text-neutral-500 text-sm leading-relaxed">
+      Operations remain instant regardless of repository size. Blake3 hashing and parallel processing ensure Astral scales with your project.
+    </p>
+  </div>
+  <div className="p-6 border border-neutral-900 bg-neutral-950 group hover:border-neutral-700 transition-colors">
+    <div className="flex items-center gap-3 mb-4">
+      <div className="w-10 h-10 border border-neutral-800 flex items-center justify-center">
+        <span className="text-xl">◇</span>
+      </div>
+      <h3 className="text-lg font-bold text-white">Radical Simplicity</h3>
+    </div>
+    <p className="text-neutral-500 text-sm leading-relaxed">
+      No staging area. No index. What you save is what you commit. The mental model is clean and predictable.
+    </p>
+  </div>
+  <div className="p-6 border border-neutral-900 bg-neutral-950 group hover:border-neutral-700 transition-colors">
+    <div className="flex items-center gap-3 mb-4">
+      <div className="w-10 h-10 border border-neutral-800 flex items-center justify-center">
+        <span className="text-xl">▣</span>
+      </div>
+      <h3 className="text-lg font-bold text-white">Stack-Based Workflow</h3>
+    </div>
+    <p className="text-neutral-500 text-sm leading-relaxed">
+      Dependent changes are a first-class concept. Build, reorder, and ship stacks of commits with ease.
+    </p>
+  </div>
+  <div className="p-6 border border-neutral-900 bg-neutral-950 group hover:border-neutral-700 transition-colors">
+    <div className="flex items-center gap-3 mb-4">
+      <div className="w-10 h-10 border border-neutral-800 flex items-center justify-center">
+        <span className="text-xl">◎</span>
+      </div>
+      <h3 className="text-lg font-bold text-white">Enterprise Security</h3>
+    </div>
+    <p className="text-neutral-500 text-sm leading-relaxed">
+      Built-in encryption, integrity verification, and lock-free concurrency for teams of any size.
+    </p>
+  </div>
+</div>
+
+---
+
+## Quick Comparison
+
+<div className="not-prose my-10 border border-neutral-900 overflow-hidden">
+  <div className="bg-neutral-950 px-6 py-3 border-b border-neutral-900">
+    <span className="font-mono text-xs text-neutral-500 uppercase tracking-widest">Feature Matrix</span>
+  </div>
+  <div className="overflow-x-auto">
+    <table className="w-full text-sm">
+      <thead className="bg-black">
+        <tr className="border-b border-neutral-900">
+          <th className="text-left px-6 py-4 font-bold text-white uppercase tracking-wider text-xs">Feature</th>
+          <th className="text-left px-6 py-4 font-bold text-white uppercase tracking-wider text-xs">Astral</th>
+          <th className="text-left px-6 py-4 font-bold text-neutral-600 uppercase tracking-wider text-xs">Git</th>
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-neutral-900">
+        <tr>
+          <td className="px-6 py-4 text-neutral-400">Hashing Algorithm</td>
+          <td className="px-6 py-4 text-white font-medium">Blake3 (14 GB/s)</td>
+          <td className="px-6 py-4 text-neutral-600">SHA-1 (1.5 GB/s)</td>
+        </tr>
+        <tr>
+          <td className="px-6 py-4 text-neutral-400">Staging Area</td>
+          <td className="px-6 py-4 text-white font-medium">None (Direct)</td>
+          <td className="px-6 py-4 text-neutral-600">Required (Index)</td>
+        </tr>
+        <tr>
+          <td className="px-6 py-4 text-neutral-400">Concurrency Model</td>
+          <td className="px-6 py-4 text-white font-medium">Lock-free, Parallel</td>
+          <td className="px-6 py-4 text-neutral-600">Single-threaded</td>
+        </tr>
+        <tr>
+          <td className="px-6 py-4 text-neutral-400">Workflow Paradigm</td>
+          <td className="px-6 py-4 text-white font-medium">Stack-based</td>
+          <td className="px-6 py-4 text-neutral-600">Graph-based</td>
+        </tr>
+        <tr>
+          <td className="px-6 py-4 text-neutral-400">Binary Size</td>
+          <td className="px-6 py-4 text-white font-medium">&lt; 5 MB</td>
+          <td className="px-6 py-4 text-neutral-600">~50 MB</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+---
+
+## Core Philosophy
+
+Astral is built on three foundational principles:
+
+### 1. Content-Addressable Storage
+
+Every piece of data is stored by its cryptographic hash. This means:
+- **Deduplication** happens automatically
+- **Integrity** is verified on every read
+- **Immutability** is guaranteed by design
+
+### 2. Explicit Over Implicit
+
+There's no hidden state. No "staging area" where changes might linger. When you save, you commit. When you commit, it's permanent.
+
+```bash
+# In Git, you do this:
+git add .
+git commit -m "My changes"
+
+# In Astral, you do this:
+asl save -m "My changes"
+```
+
+### 3. Stacks Over Branches
+
+While Astral supports traditional branching, it encourages thinking in **stacks** of dependent changes. This maps more naturally to how code reviews work in modern development.
+
+---
+
+## What's Next?
+
+Ready to dive in? Here's where to go from here:
+
+<div className="not-prose grid md:grid-cols-3 gap-4 my-8">
+  <a href="/docs/quick-start" className="block p-5 border border-neutral-900 bg-black hover:border-neutral-700 hover:bg-neutral-950 transition-all group">
+    <div className="font-mono text-[10px] text-neutral-600 uppercase tracking-widest mb-2">Next Step</div>
+    <div className="text-white font-bold group-hover:text-neutral-300 transition-colors">Quick Start →</div>
+    <div className="text-neutral-600 text-sm mt-1">Install and create your first repo</div>
+  </a>
+  <a href="/docs/concepts/stack" className="block p-5 border border-neutral-900 bg-black hover:border-neutral-700 hover:bg-neutral-950 transition-all group">
+    <div className="font-mono text-[10px] text-neutral-600 uppercase tracking-widest mb-2">Learn</div>
+    <div className="text-white font-bold group-hover:text-neutral-300 transition-colors">The Stack →</div>
+    <div className="text-neutral-600 text-sm mt-1">Understand the core abstraction</div>
+  </a>
+  <a href="/docs/reference/cli" className="block p-5 border border-neutral-900 bg-black hover:border-neutral-700 hover:bg-neutral-950 transition-all group">
+    <div className="font-mono text-[10px] text-neutral-600 uppercase tracking-widest mb-2">Reference</div>
+    <div className="text-white font-bold group-hover:text-neutral-300 transition-colors">CLI Commands →</div>
+    <div className="text-neutral-600 text-sm mt-1">Complete command reference</div>
+  </a>
+</div>
